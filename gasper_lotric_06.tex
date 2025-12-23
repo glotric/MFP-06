@@ -1,0 +1,318 @@
+\documentclass[a4paper, 12pt, slovene]{article}
+\usepackage[slovene]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font=footnotesize}
+\usepackage{fullpage}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{wrapfig}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{subcaption}
+\newcommand*\diff{\mathop{}\!\mathrm{d}}
+\newcommand*\Diff[1]{\mathop{}\!\mathrm{d^#1}}
+\newcommand*\difft{\mathop{}\!\ddot{ }}
+\usepackage{float}
+\usepackage{mathrsfs}
+
+
+
+\newcommand{\Ai}{\mathrm{Ai}}
+\newcommand{\Bi}{\mathrm{Bi}}
+
+\renewcommand{\Re}{\mathop{\rm Re}\nolimits}
+\renewcommand{\Im}{\mathop{\rm Im}\nolimits}
+\newcommand{\Tr}{\mathop{\rm Tr}\nolimits}
+\newcommand{\diag}{\mathop{\rm diag}\nolimits}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ddd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\lag}{\mathcal{L}\!}
+\newcommand{\ham}{\mathcal{H}\!}
+\newcommand{\four}[1]{\mathcal{F}\!\left(#1\right)}
+\newcommand{\bigO}[1]{\mathcal{O}\!\left(#1\right)}
+\newcommand{\sh}{\mathop{\rm sinh}\nolimits}
+\newcommand{\ch}{\mathop{\rm cosh}\nolimits}
+\renewcommand{\th}{\mathop{\rm tanh}\nolimits}
+\newcommand{\erf}{\mathop{\rm erf}\nolimits}
+\newcommand{\erfc}{\mathop{\rm erfc}\nolimits}
+\newcommand{\sinc}{\mathop{\rm sinc}\nolimits}
+\newcommand{\rect}{\mathop{\rm rect}\nolimits}
+\newcommand{\ee}[1]{\cdot 10^{#1}}
+\newcommand{\inv}[1]{\left(#1\right)^{-1}}
+\newcommand{\invf}[1]{\frac{1}{#1}}
+\newcommand{\sqr}[1]{\left(#1\right)^2}
+\newcommand{\half}{\frac{1}{2}}
+\newcommand{\thalf}{\tfrac{1}{2}}
+\newcommand{\pd}{\partial}
+\newcommand{\Dd}[3][{}]{\frac{\ddd^{#1} #2}{\ddd #3^{#1}}}
+\newcommand{\Pd}[3][{}]{\frac{\pd^{#1} #2}{\pd #3^{#1}}}
+\newcommand{\avg}[1]{\left\langle#1\right\rangle}
+\newcommand{\norm}[1]{\left\Vert #1 \right\Vert}
+\newcommand{\braket}[2]{\left\langle #1 \vert#2 \right\rangle}
+\newcommand{\obraket}[3]{\left\langle #1 \vert #2 \vert #3 \right \rangle}
+\newcommand{\hex}[1]{\texttt{0x#1}}
+
+\renewcommand{\iint}{\mathop{\int\mkern-13mu\int}}
+\renewcommand{\iiint}{\mathop{\int\mkern-13mu\int\mkern-13mu\int}}
+\newcommand{\oiint}{\mathop{{\int\mkern-15mu\int}\mkern-21mu\raisebox{0.3ex}{$\bigcirc$}}}
+
+\newcommand{\wunderbrace}[2]{\vphantom{#1}\smash{\underbrace{#1}_{#2}}}
+
+\renewcommand{\vec}[1]{\overset{\smash{\hbox{\raise -0.42ex\hbox{$\scriptscriptstyle\rightharpoonup$}}}}{#1}}
+\newcommand{\bec}[1]{\mathbf{#1}}
+
+
+
+\begin{document}
+
+\begin{titlepage}
+\title{\textsc{Enačbe Hoda} \\[1ex] \large Šesta naloga pri predmetu Matematično-fizikalni praktikum}
+\author{Gašper Lotrič, 28191019}
+\date{4. november 2021}
+
+\maketitle
+\end{titlepage}
+
+\tableofcontents
+\pagebreak
+
+
+\section{Uvod}
+
+Za opis najpreprostejših fizikalnih procesov uporabljamo navadne diferencialne enačbe, ki povezujejo vrednosti spremenljivk sistema z njihovimi časovnimi spremembami. Tak primer je na primer enačba za časovno odvisnost temperature v stanovanju, ki je obdano s stenami z neko toplotno prevodnostjo in določeno zunanjo temperaturo. V najpreprostejšem primeru ima enačba obliko
+\begin{equation}
+\Dd{T}{t} = - k \left( T-T_\mathrm{zun} \right)
+\label{cooling}
+\end{equation}
+z analitično rešitvijo
+\begin{equation*}
+T(t) = T_\mathrm{zun} + \mathrm{e}^{-kt} \left( T(0) - T_\mathrm{zun} \right) \>.
+\end{equation*}
+Enačbam, ki opisujejo razvoj spremenljivk sistema $y$ po času ali drugi neodvisni spremenljivki $x$, pravimo {\sl enačbe hoda\/}.  Pri tej nalogi bomo proučili uporabnost različnih numeričnih metod za reševanje enačbe hoda oblike $\ddd y/\ddd x = f(x, y)$, kot na primer~(\ref{cooling}).   Najbolj groba prva inačica, tako imenovana osnovna Eulerjeva metoda, je le prepisana aproksimacija za prvi odvod $y' \approx (y(x+h) - y(x)) / h$, torej
+\begin{equation}
+y(x+h) = y(x) + h\,\left.\Dd{y}{x}\right|_x \>.
+\label{euler}
+\end{equation}
+Diferencialno enačbo smo prepisali v diferenčno: sistem spremljamo v ekvidistantnih korakih dolžine $h$. Metoda je večinoma stabilna, le groba: za večjo natančnost moramo ustrezno zmanjšati korak.   Za red boljša (${\cal O}\,(h^3 )$ , t.j. lokalna natančnost drugega reda) je simetrizirana Eulerjeva (ali sredinska) formula, ki sledi iz simetriziranega približka za prvi odvod, $y' \approx (y(x+h) - y(x-h)) / 2h$.  Računamo po shemi
+\begin{equation}
+y(x+h) = y(x-h) + 2h\,\left.\Dd{y}{x}\right|_x \>,
+\label{seuler}
+\end{equation}
+ki pa je praviloma nestabilna.  Želeli bi si pravzaprav nekaj takega
+\begin{equation}
+y(x+h) = y(x) + {h\over 2}\,\left[\left.\Dd{y}{x}\right|_x
++ \left.\Dd{y}{x}\right|_{x+h} \right] \>,
+\label{impeuler}
+\end{equation}
+le da to pot ne poznamo odvoda v končni točki intervala (shema je implicitna). Pomagamo si lahko z iteracijo. Zapišimo odvod kot:
+$$ \left.{dy \over dx}\right|_x = f(x,y) $$ ter $$ x_{n+1} = x_n + h,
+~~~ y_n = y(x_n)$$
+Heunova metoda (${\cal O}\,(h^3 )$ lokalno) je približek idealne formule z:
+\begin{eqnarray}
+\hat{y}_{n+1} & =  & y_n +  h \cdot f(x_n,y_n) \\
+y_{n+1} & = & y_n + \frac{h}{2} \left[ f(x_n,y_n) + f(x_{n+1},\hat{y}_{n+1})\right]
+\end{eqnarray}
+Izvedenka tega je nato Midpoint metoda  (tudi ${\cal O}\,(h^3 )$ lokalno):
+\begin{eqnarray}
+k_1 & = & f(x_n,y_n) \\
+k_2 & = & f(x_n+{1 \over 2}h,y_n+{1 \over 2}\, h\,k_1) \\
+y_{n+1} & = & y_n + h\,k_2
+\end{eqnarray}
+Le-to lahko potem izboljšamo kot modificirano Midpoint metodo itd\ldots
+
+V praksi zahtevamo natančnost in numerično učinkovitost,ki sta neprimerno boljši kot pri opisanih preprostih metodah. Uporabimo metode, zasnovane na algoritmih prediktor-korektor, metode višjih redov iz družine Runge-Kutta (z adaptivnimi koraki), ali ekstrapolacijske metode. Brez dvoma ena najbolj priljubljenih je metoda RK4,
+
+\begin{align}
+k_1 & =  f\left(x,\,{y}(x)\right) \> {,}\nonumber\\
+k_2 & =  f\left(x+{\textstyle{1\over 2}}h,\,
+       {y}(x)+{\textstyle{h\over 2}}k_1\right) \> {,}\nonumber\\
+k_3 & =  f\left(x+{\textstyle{1\over 2}}h,\,
+       {y}(x)+{\textstyle{h\over 2}}k_2\right) \> {,}\label{eq:rk4}\\
+k_4 & =  f\left(x+h,\,{y}(x)+hk_3\right) \> {,}\nonumber\\
+{y}(x+h) & =  {y}(x)
+  + {\tfrac{h}{6}}\,\left(k_1 + 2k_2 + 2k_3 + k_4\right) + {\cal O}(h^5)
+  \nonumber\> {.}
+\end{align}
+
+
+
+\subsection{Naloga}
+Preizkusi preprosto Eulerjevo metodo ter nato še čim več naprednejših metod( Midpoint, Runge-Kutto 4. reda, Adams-Bashfort-Moultonov prediktor-korektor \ldots ) na primeru z začetnima temperaturama $y(0)=21$ ali $y(0)=-15$, zunanjo temperaturo $y_\mathrm{zun}=-5$ in parametrom $k=0.1$. Kako velik (ali majhen) korak $h$ je potreben? Izberi metodo (in korak) za izračun družine rešitev pri različnih vrednostih parametra $k$.
+
+
+\subsection{Dodatna naloga}
+Temperatura prostora se lahko še dodatno spreminja zaradi denimo sončevega segrevanja skozi okna, s $24$-urno periodo in nekim faznim zamikom $\delta$, kar opišemo z dva- ali triparametrično enačbo
+\begin{equation}
+\Dd{T}{t} = - k \left( T-T_\mathrm{zun} \right) + A\sin\left( {2\pi\over 24}(t-\delta) \right) \>.
+\label{cooling2}
+\end{equation}
+Poišči še družino rešitev te enačbe pri $k=0.1$ in $\delta=10$!  Začni z $A=1$, kasneje spreminjaj tudi to vrednost.  V premislek: kakšno metodo bi uporabil, če bi posebej natančno želel določiti maksimalne temperature in trenutke, ko nastopijo?
+
+
+\section{Metode}
+Za numerično reševanje ODE prvega reda oziroma numerično integracijo obstaja več različnih metod. Najprej bom primerjal njihovo natančnost. V tej nalogi se bom ukvarjal z Eulerjevo, Heunovo, Midpoint in Runge-Kutta metodami. Pri numeričnem računanju se
+\begin{wrapfigure}{r}{0.5\textwidth}
+\centering
+\includegraphics[width=0.5\textwidth]{grafi/primerjava-metod.pdf}
+\caption{Primerjava metod pri reševanju enačbe \eqref{cooling}.}
+\label{f:metode}
+\end{wrapfigure}
+moramo običajno odločiti med natančnostjo in hitrostjo metod. Na voljo imam več različnih metod, ki so prikazane na sliki \ref{f:metode}. Metoda Runge-Kutta četrtega reda je označena z RK4, PC4 pa predstavlja metodo Adams-Bashforth-Moulton predictor-corrector četrtega reda. \par\vspace{5mm}
+
+Na sliki \ref{f:metode} sem nalašč izbral dovolj velik korak $h$, da so razlike med metodami bolj opazne. Najbolj odstopa Eulerjeva metoda, RK4 in PC4 pa zelo lepo pokrijeta analitično funkcijo. Več o napakah pa v nadaljevanju.
+
+
+\section{Hitrosti metod}
+Najprej si bom pogladal časovno odvisnost metod. Pričakujem, da se bo časovna zahtevnost naraščala s kompleksnostjo algoritma in krajšanjem koraka $h$.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{grafi/cas-od-h.pdf}
+\caption{Časi računanja v odvisnosti od dolžin korakov. V logaritemsko logaritemskem grafu, je odvinsost linearna $t = ah +b$ s koeficienti: Euler: $a_{Euler}=-1.06$,
+Heun: $a_{Heun}=-1.06$,
+Midpoint: $a_{Midpoint}=-1.08$,
+RK4: $a_{RK4}=-1.05$,
+PC4: $a_{PC4}=-1.06$}
+\label{f:casi}
+\end{figure}
+
+Iz diagrama na sliki \ref{f:casi} lahko oparzimo, da je odvisnost vseh petih metod od velikosti koraka linearna. Razlikujejo se le v trajanju posameznih korakov. Najhitrejša je seveda enostavna Eulerjeva metoda, najpočasnejši pa sta obe metodi četrtega reda. Graf je v logaritemsko-logaritemski skali, zato razlike med časi operacij zgledajo manjši kot dejansko so.
+
+
+
+\section{Napake}
+\subsection{Odstopanje od prave vrednosti}
+Najenostavneje je pogledati le absolutno in relativno odstopanje od analitične rešitve. Pri izbrani vrednosti $h=1$, kjer so vse metode stabilne, sem to predstavil na slikah \ref{f:absolutna} in \ref{f:relativna}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+	\centering
+	\includegraphics[width=0.95\textwidth]{grafi/abs-napake.pdf}
+	\caption{Absolutne napake metod pri $h = 1$.}
+	\label{f:absolutna}
+\end{subfigure}
+\begin{subfigure}{0.49\textwidth}
+	\centering
+	\includegraphics[width=0.95\textwidth]{grafi/rel-napake.pdf}
+	\caption{Relativne napake metod pri $h = 1$.}
+	\label{f:relativna}
+\end{subfigure}
+\label{f:napake}
+\caption{}
+\end{figure}
+
+Eulerjeva metoda ima z naskokom največjo absolutno in relativno napako. Zanimivo je, da so vse oblike napak enake (slika \ref{f:relativna}) indosežejo maksimum na približno istem mestu. Iz teh grafov pa ne izvemo prav veliko, veliko bolj infrmativno bi bilo vedeti, kako se napaka odziva v odvisnosti od koraka $h$ in kako metode kovergirajo proti analitični rešitvi.
+
+
+\subsection{Globalna napaka in konvergenca metod}
+Po teoriji naj bi bila globalna napaka odvisna od koraka, kot zapisano v tabeli \ref{t:napaka}. poleg njih sem zapisal še kasnjeje izračunane odvisnosti.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ccc}
+Metoda	&	Globalna napaka	&	Izračunana globalna napaka \\
+\hline
+Euler	&	$\mathcal{O}(h)$	&	$\mathcal{O}(h^{1.00})$	\\
+Heun	&	$\mathcal{O}(h^2)$	&	$\mathcal{O}(h^{2.01})$	\\
+Midpoint	&	$\mathcal{O}(h^2)$	&	$\mathcal{O}(h^{2.01})$	\\
+RK4	&	$\mathcal{O}(h^4)$	&	$\mathcal{O}(h^{4.01})$	\\
+PC4	&	$\mathcal{O}(h^4)$	&	$\mathcal{O}(h^{4.02})$	\\
+\end{tabular}
+\caption{Tabela globalnih napak za različne metode. Napako sem računal kot gradient linearnih funkcij na sliki \ref{f:global}.}
+\label{t:napaka}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{grafi/globalna.pdf}
+\caption{Globalna napaka v odvisnosti od dolžin korakov. V logaritemsko logaritemskem grafu, je odvinsost linearna $t = ah +b$ s koeficienti: Euler: $a_{Euler}$=1.00,
+Heun: $a_{Heun}$=2.01,
+Midpoint: $a_{Midpoint}$=2.01,
+RK4: $a_{RK4}$=4.01,
+PC4: $a_{PC4}$=4.02.}
+\label{f:global}
+\end{figure}
+
+Najnatančnajši metodi RK4 in PC4 dobivata natančnost s četrto potenco, Heunova in midpoint metoda s kvadratom ter Eulerjeva metoda linearno. Izračunane odvisnosti so take, kot sem jih pričakoval iz teoretične napovedi. \par\vspace{5mm}
+
+
+\subsection{Odvisnost od $k$ in izbira metode}
+Pametno se mi zdi preveriti, kako se natančnost metod spreminja v odvisnosti od parametra $k$. Do sprememb v natančnosti pride, ker z večanjem vrednosti $k$ povečamo občutljivost metode na dolžino koraka. Na sliki 5 sem narisal odvisnost absolutne napake od parametra $k$ in dolžine koraka $h$. Obravnaval sem primere, kjer je $k \in [0.01, 10]$ in $h \in [0.0001, 1]$. \par\vspace{5mm}
+
+Najbolj spet izstopa Heunova metoda na sliki \ref{f:euler}. Obe metodi drugega reda imata podobno toplotno sliko (sliki \ref{f:heun} in \ref{f:midpoint}). Podobni sta si tudi sliki metod četrtega reda le, da se pri PC4 (slika \ref{f:pc4}) pojavi še ''dodaten val'' malo večjih vrednosti .
+
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+	\centering
+	\includegraphics[width=0.95\textwidth]{grafi/heatmap-Euler.pdf}
+	\caption{Eulereva metoda.}
+	\label{f:euler}
+\end{subfigure}
+\begin{subfigure}{0.49\textwidth}
+	\centering
+	\includegraphics[width=0.95\textwidth]{grafi/heatmap-Heun.pdf}
+	\caption{Heunova metoda.}
+	\label{f:heun}
+\end{subfigure}
+\begin{subfigure}{0.49\textwidth}
+	\centering
+	\includegraphics[width=0.95\textwidth]{grafi/heatmap-Midpoint.pdf}
+	\caption{Midpoint metoda}
+	\label{f:midpoint}
+\end{subfigure}
+\begin{subfigure}{0.49\textwidth}
+	\centering
+	\includegraphics[width=0.95\textwidth]{grafi/heatmap-RK4.pdf}
+	\caption{Metoda Runge-Kutta četrtega reda.}
+	\label{f:rk4}
+\end{subfigure}
+\begin{subfigure}{0.49\textwidth}
+	\centering
+	\includegraphics[width=0.95\textwidth]{grafi/heatmap-PC4.pdf}
+	\caption{Metoda Adams-Bashforth-Moulton predictor-corrector četrtega reda.}
+	\label{f:pc4}
+\end{subfigure}
+\label{f:heatmaps}
+\caption{Prikaz odvisnosti napake od parametra $k\in [0.01, 10]$ in dolžine koraka $h \in [0.0001, 1]$.}
+\end{figure}
+
+Od preizkušenih metod, se mi zdi najbolj uporabna Runge-Kutta četrtega reda. Ker je časovna zahtevnost vseh metod linearna, RK4 pa ima najmanjšo napako, lahko z manjšim korakom hitreje dosežemo željeno natančnost. V primeru pohlevne funkcije ali res velikega števila podatkov, pa pridejo prav tudi metode nižjih redov. Kadar pa nas najbolj skrbi za natančnost izračuna, pa to storimo Runge-Kutta-Fehlbergovo metodo, ki ji lahko nastavimo natančnost.
+
+
+\subsection{Stabilnost}
+Na hitro bom pokazal še, kaj pomeni, če je metoda nestabilna. Pripravil sem dva diagrama, ki prikazujeta enačbo \eqref{cooling} rešeno z Eulerjovo metodo pri različnih $h$ (slika \ref{f:unstableh}) in $k$ (slika \ref{f:unstablek}).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+	\centering
+	\includegraphics[width=0.95\textwidth]{grafi/nestabilno_h.pdf}
+	\caption{Reševanje z Eulerjovo metodo za različne $k$.}
+	\label{f:unstableh}
+\end{subfigure}
+\begin{subfigure}{0.49\textwidth}
+	\centering
+	\includegraphics[width=0.95\textwidth]{grafi/nestabilno_k.pdf}
+	\caption{Reševanje z Eulerjovo metodo za različne $k$.}
+	\label{f:unstablek}
+\end{subfigure}
+\label{f:unstable}
+\caption{}
+\end{figure}
+
+Nestabilnost opazimo, kot obnašanje, ki je popolnoma drugačno od prave rešitve, recimo nihanje pri $h=15$. Opazimo, da metoda postane nestabilna za velike $h$, prav tako pa za velike $k$. Nestabilnost na drug način vidmio kot ekstremno veliko napako na sliki 5. Tam vidimo, da za stabilno obnašanje rešitve, mora biti točka [k, h], kjer računamo dovolj levo zgoraj, oziroma morata biti $h$ in $k$ naenkrat dovolj majhna.
+
+
+\section{Zaključek}
+Pri tej nalogi sem se poigral z nekaj enostavnimi in tudi malo kompleksnejšimi algoritmi za numerično reševanje diferencialnih enačb. Kot v mnogih drugih računalniških problemih, je cilj čim hitreje doseči najbolj točno rešitev. Še posebaj pa moramo paziti, da je uporabljena numerična metoda stabilna za dano enačbo in prametre.
+
+\end{document}

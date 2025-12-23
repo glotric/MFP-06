@@ -1,0 +1,12 @@
+\babel@toc {slovene}{}
+\contentsline {section}{\numberline {1}Uvod}{2}%
+\contentsline {subsection}{\numberline {1.1}Naloga}{3}%
+\contentsline {subsection}{\numberline {1.2}Dodatna naloga}{3}%
+\contentsline {section}{\numberline {2}Metode}{3}%
+\contentsline {section}{\numberline {3}Hitrosti metod}{4}%
+\contentsline {section}{\numberline {4}Napake}{5}%
+\contentsline {subsection}{\numberline {4.1}Odstopanje od prave vrednosti}{5}%
+\contentsline {subsection}{\numberline {4.2}Globalna napaka in konvergenca metod}{5}%
+\contentsline {subsection}{\numberline {4.3}Odvisnost od $k$ in izbira metode}{6}%
+\contentsline {subsection}{\numberline {4.4}Stabilnost}{7}%
+\contentsline {section}{\numberline {5}Zaključek}{8}%
